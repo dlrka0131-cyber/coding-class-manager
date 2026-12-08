@@ -286,10 +286,14 @@
         .empty-desk:hover { border-color: #3498db; background-color: #fff; }
 
         /* 🎨 카드 색 칠하기 (그때그때 그룹) - 출석 색보다 우선 */
-        .desk.has-student.color-pink   { background-color: #ffc9e0; border-color: #f5a3c7; color: #2c3e50; }
-        .desk.has-student.color-sky    { background-color: #c6e2ff; border-color: #8cc4f5; color: #2c3e50; }
-        .desk.has-student.color-purple { background-color: #e3d5ff; border-color: #b79cf0; color: #2c3e50; }
-        .desk.has-student.color-peach  { background-color: #ffd8b8; border-color: #f5ab72; color: #2c3e50; }
+        .desk.has-student.color-yellow { background-color: #fffbe6; border: 2px solid #f1c40f; color: #9a7d0a; }
+        .desk.has-student.color-sky    { background-color: #eef6fe; border: 2px solid #3498db; color: #1f6fa8; }
+        .desk.has-student.color-purple { background-color: #f6effb; border: 2px solid #9b59b6; color: #6c3483; }
+        .desk.has-student.color-peach  { background-color: #fff3e8; border: 2px solid #e67e22; color: #a04f0b; }
+        .desk.has-student.color-yellow .desk-num { background: #fff; border-color: #f1c40f; color: #9a7d0a; }
+        .desk.has-student.color-sky .desk-num    { background: #fff; border-color: #3498db; color: #1f6fa8; }
+        .desk.has-student.color-purple .desk-num { background: #fff; border-color: #9b59b6; color: #6c3483; }
+        .desk.has-student.color-peach .desk-num  { background: #fff; border-color: #e67e22; color: #a04f0b; }
 
         /* 🖥️ 컴퓨터 고장 카드 - 가장 우선 */
         .desk.broken, .desk.broken.has-student { background-color: #ffe5e5 !important; border: 2px solid #e74c3c !important; color: #c0392b !important; }
@@ -305,10 +309,10 @@
         .color-sw { width: 44px; height: 30px; border-radius: 8px; border: 2px solid; cursor: pointer; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; color: #7f8c8d; }
         .color-sw:hover { transform: scale(1.08); }
         .color-sw.selected { outline: 3px solid #2c3e50; outline-offset: 2px; }
-        .sw-pink { background: #ffc9e0; border-color: #f5a3c7; }
-        .sw-sky { background: #c6e2ff; border-color: #8cc4f5; }
-        .sw-purple { background: #e3d5ff; border-color: #b79cf0; }
-        .sw-peach { background: #ffd8b8; border-color: #f5ab72; }
+        .sw-yellow { background: #fffbe6; border-color: #f1c40f; }
+        .sw-sky { background: #eef6fe; border-color: #3498db; }
+        .sw-purple { background: #f6effb; border-color: #9b59b6; }
+        .sw-peach { background: #fff3e8; border-color: #e67e22; }
         .sw-eraser { background: #fff; border-color: #bdc3c7; }
         .btn-color-clear { width: auto; margin: 0; background: #95a5a6; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-weight: bold; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
         .btn-color-clear:hover { background: #7f8c8d; }
@@ -526,7 +530,7 @@
                 </div>
                 <div class="color-bar" id="color-bar">
                     <span class="color-bar-label"><i class="fa-solid fa-palette"></i> 카드 색</span>
-                    <div class="color-sw sw-pink" data-color="pink" onclick="selectCardColor('pink')" title="분홍"></div>
+                    <div class="color-sw sw-yellow" data-color="yellow" onclick="selectCardColor('yellow')" title="노랑"></div>
                     <div class="color-sw sw-sky" data-color="sky" onclick="selectCardColor('sky')" title="하늘"></div>
                     <div class="color-sw sw-purple" data-color="purple" onclick="selectCardColor('purple')" title="보라"></div>
                     <div class="color-sw sw-peach" data-color="peach" onclick="selectCardColor('peach')" title="살구"></div>
@@ -734,9 +738,9 @@
         let draggedIndex = null; 
         let contextTargetIdx = null; 
         let classData = {}; 
-        let brokenDesks = [];       // 고장 난 컴퓨터 자리 번호(0부터) - 학교별, 1반·2반·분기 공통
+        let brokenDesks = [];       // 고장 난 컴퓨터 자리 번호(0부터) - 학교·분기별, 1반·2반 공통
         let selectedCardColor = null; // 색 칠하기 모드에서 고른 색 (null = 꺼짐)
-        const CARD_COLORS = ['pink', 'sky', 'purple', 'peach'];
+        const CARD_COLORS = ['yellow', 'sky', 'purple', 'peach'];
 
         const qTextMap = { q1: '1분기', q2: '2분기', q3: '3분기', q4: '4분기' };
         const classTextMap = { class1: '1반', class2: '2반' };
@@ -1010,7 +1014,15 @@
             }
 
             try {
-                const brokenSnap = await db.collection('seatingData').doc(currentSchool + '_broken').get();
+                // 예전(학교 공통) 고장 기록은 4분기로 한 번만 옮김
+                const legacyRef = db.collection('seatingData').doc(currentSchool + '_broken');
+                const legacySnap = await legacyRef.get();
+                if (legacySnap.exists) {
+                    const q4Ref = db.collection('seatingData').doc(currentSchool + '_q4_broken');
+                    if (!(await q4Ref.get()).exists) await q4Ref.set(legacySnap.data());
+                    await legacyRef.delete();
+                }
+                const brokenSnap = await db.collection('seatingData').doc(currentSchool + '_' + currentQuarter + '_broken').get();
                 brokenDesks = (brokenSnap.exists && Array.isArray(brokenSnap.data().desks)) ? brokenSnap.data().desks : [];
             } catch(e) {
                 console.error("Broken Load Error:", e);
@@ -1022,6 +1034,7 @@
                     if (student && student.level === undefined) student.level = 0;
                     if (student && student.status === undefined) student.status = 'normal';
                     if (student && student.note === undefined) student.note = '';
+                    if (student && student.color === 'pink') student.color = 'yellow'; // 분홍 → 노랑으로 변경됨
                     return student;
                 });
                 
@@ -1119,6 +1132,9 @@
                         await db.collection('seatingData').doc(`${s}_${q}`).delete();
                     }
                     await db.collection('seatingData').doc(`${s}_broken`).delete();
+                    for(let q in qTextMap) {
+                        await db.collection('seatingData').doc(`${s}_${q}_broken`).delete();
+                    }
                 }
                 localStorage.removeItem('seatingApp_global_settings');
                 location.reload();
@@ -1140,8 +1156,11 @@
                             exportObj[s][q] = docSnap.data();
                         }
                     }
-                    const brokenSnap = await db.collection('seatingData').doc(`${s}_broken`).get();
-                    if(brokenSnap.exists) exportObj[s].broken = brokenSnap.data();
+                    exportObj[s].broken = {};
+                    for(let q in qTextMap) {
+                        const brokenSnap = await db.collection('seatingData').doc(`${s}_${q}_broken`).get();
+                        if(brokenSnap.exists) exportObj[s].broken[q] = brokenSnap.data();
+                    }
                 }
 
                 const dataStr = JSON.stringify(exportObj, null, 2);
@@ -1182,7 +1201,11 @@
                                 }
                             }
                             if(importedData[s].broken) {
-                                await db.collection('seatingData').doc(`${s}_broken`).set(importedData[s].broken);
+                                for(let q in qTextMap) {
+                                    if(importedData[s].broken[q]) {
+                                        await db.collection('seatingData').doc(`${s}_${q}_broken`).set(importedData[s].broken[q]);
+                                    }
+                                }
                             }
                         }
                     }
@@ -1586,7 +1609,7 @@
             else brokenDesks.push(idx);
             renderClassroom();
             try {
-                await db.collection('seatingData').doc(currentSchool + '_broken').set({ desks: brokenDesks });
+                await db.collection('seatingData').doc(currentSchool + '_' + currentQuarter + '_broken').set({ desks: brokenDesks });
             } catch (e) {
                 console.error("Broken Save Error:", e);
                 showCustomAlert("저장 실패", "고장 표시를 저장하지 못했습니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>');
