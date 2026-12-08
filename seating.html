@@ -285,6 +285,36 @@
         .empty-desk { background: #f9f9f9; border: 2px dashed #bdc3c7; color: #ccc; box-shadow: none; cursor: context-menu;}
         .empty-desk:hover { border-color: #3498db; background-color: #fff; }
 
+        /* 🎨 카드 색 칠하기 (그때그때 그룹) - 출석 색보다 우선 */
+        .desk.has-student.color-pink   { background-color: #ffc9e0; border-color: #f5a3c7; color: #2c3e50; }
+        .desk.has-student.color-sky    { background-color: #c6e2ff; border-color: #8cc4f5; color: #2c3e50; }
+        .desk.has-student.color-purple { background-color: #e3d5ff; border-color: #b79cf0; color: #2c3e50; }
+        .desk.has-student.color-peach  { background-color: #ffd8b8; border-color: #f5ab72; color: #2c3e50; }
+
+        /* 🖥️ 컴퓨터 고장 카드 - 가장 우선 */
+        .desk.broken, .desk.broken.has-student { background-color: #ffe5e5 !important; border: 2px solid #e74c3c !important; color: #c0392b !important; }
+        .desk.broken .desk-num { background: #fff; border-color: #e74c3c; color: #c0392b; }
+        .broken-x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.6rem; font-weight: 900; color: rgba(231, 76, 60, 0.15); pointer-events: none; }
+        .desk.broken .desk-num, .desk.broken .student-name { position: relative; z-index: 1; }
+        .broken-tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #e74c3c; color: #fff; font-size: 0.75rem; font-weight: 900; padding: 1px 9px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 4px rgba(231, 76, 60, 0.4); pointer-events: none; z-index: 2; }
+        .broken-empty-text { font-size: 1.1rem; }
+
+        /* 🎨 색 칠하기 도구 막대 */
+        .color-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -15px 0 10px; flex-wrap: wrap; }
+        .color-bar-label { font-weight: 900; color: #2c3e50; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
+        .color-sw { width: 44px; height: 30px; border-radius: 8px; border: 2px solid; cursor: pointer; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; color: #7f8c8d; }
+        .color-sw:hover { transform: scale(1.08); }
+        .color-sw.selected { outline: 3px solid #2c3e50; outline-offset: 2px; }
+        .sw-pink { background: #ffc9e0; border-color: #f5a3c7; }
+        .sw-sky { background: #c6e2ff; border-color: #8cc4f5; }
+        .sw-purple { background: #e3d5ff; border-color: #b79cf0; }
+        .sw-peach { background: #ffd8b8; border-color: #f5ab72; }
+        .sw-eraser { background: #fff; border-color: #bdc3c7; }
+        .btn-color-clear { width: auto; margin: 0; background: #95a5a6; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-weight: bold; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+        .btn-color-clear:hover { background: #7f8c8d; }
+        .color-hint { font-size: 0.8rem; color: #986ebb; font-weight: bold; }
+        body.color-mode .desk.has-student { cursor: crosshair; }
+
         .level-badge {
             position: absolute; top: -6px; right: -6px; width: 26px; height: 26px; border-radius: 50%;
             font-size: 0.85rem; font-weight: bold; color: white; display: flex; align-items: center; justify-content: center;
@@ -420,6 +450,8 @@
             #context-menu, .custom-modal-overlay { display: none !important; }
             .quarter-title-tag { border: 1px solid #000; background: transparent !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #000; }
             .btn-bulk-sms { display: none !important; }
+            .color-bar { display: none !important; }
+            .desk.has-student[class*="color-"], .desk.broken { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -492,6 +524,16 @@
                     </div>
                     <div id="attendance-stats"></div>
                 </div>
+                <div class="color-bar" id="color-bar">
+                    <span class="color-bar-label"><i class="fa-solid fa-palette"></i> 카드 색</span>
+                    <div class="color-sw sw-pink" data-color="pink" onclick="selectCardColor('pink')" title="분홍"></div>
+                    <div class="color-sw sw-sky" data-color="sky" onclick="selectCardColor('sky')" title="하늘"></div>
+                    <div class="color-sw sw-purple" data-color="purple" onclick="selectCardColor('purple')" title="보라"></div>
+                    <div class="color-sw sw-peach" data-color="peach" onclick="selectCardColor('peach')" title="살구"></div>
+                    <div class="color-sw sw-eraser" data-color="eraser" onclick="selectCardColor('eraser')" title="색 지우기">지우개</div>
+                    <button class="btn-color-clear" onclick="clearAllCardColors()">색 모두 지우기</button>
+                    <span class="color-hint" id="color-hint"></span>
+                </div>
                 <div class="classroom-scroll-area">
                     <div id="classroom-area" class="classroom"></div>
                 </div>
@@ -532,6 +574,7 @@
     <div id="context-menu">
         <div class="cm-item" id="cm-add" onclick="handleAddStudentModal()"><i class="fa-solid fa-user-plus"></i> 학생 추가</div>
         <div class="cm-item" id="cm-edit" onclick="handleEditStudentModal()"><i class="fa-solid fa-pen"></i> 이름 수정</div>
+        <div class="cm-item delete" id="cm-broken" onclick="toggleBrokenComputer()"><i class="fa-solid fa-desktop"></i> <span id="cm-broken-text">컴퓨터 고장</span></div>
         <div class="cm-item delete" id="cm-delete" onclick="handleDeleteStudent()"><i class="fa-solid fa-trash"></i> 학생 삭제</div>
     </div>
 
@@ -691,6 +734,9 @@
         let draggedIndex = null; 
         let contextTargetIdx = null; 
         let classData = {}; 
+        let brokenDesks = [];       // 고장 난 컴퓨터 자리 번호(0부터) - 학교별, 1반·2반·분기 공통
+        let selectedCardColor = null; // 색 칠하기 모드에서 고른 색 (null = 꺼짐)
+        const CARD_COLORS = ['pink', 'sky', 'purple', 'peach'];
 
         const qTextMap = { q1: '1분기', q2: '2분기', q3: '3분기', q4: '4분기' };
         const classTextMap = { class1: '1반', class2: '2반' };
@@ -963,6 +1009,14 @@
                 classData = getEmptyClassData(maxDesks);
             }
 
+            try {
+                const brokenSnap = await db.collection('seatingData').doc(currentSchool + '_broken').get();
+                brokenDesks = (brokenSnap.exists && Array.isArray(brokenSnap.data().desks)) ? brokenSnap.data().desks : [];
+            } catch(e) {
+                console.error("Broken Load Error:", e);
+                brokenDesks = [];
+            }
+
             for(let c in classData) {
                 classData[c].students = padStudentsArray(classData[c].students || [], maxDesks).map(student => {
                     if (student && student.level === undefined) student.level = 0;
@@ -1064,6 +1118,7 @@
                     for(let q in qTextMap) {
                         await db.collection('seatingData').doc(`${s}_${q}`).delete();
                     }
+                    await db.collection('seatingData').doc(`${s}_broken`).delete();
                 }
                 localStorage.removeItem('seatingApp_global_settings');
                 location.reload();
@@ -1085,6 +1140,8 @@
                             exportObj[s][q] = docSnap.data();
                         }
                     }
+                    const brokenSnap = await db.collection('seatingData').doc(`${s}_broken`).get();
+                    if(brokenSnap.exists) exportObj[s].broken = brokenSnap.data();
                 }
 
                 const dataStr = JSON.stringify(exportObj, null, 2);
@@ -1123,6 +1180,9 @@
                                 if(importedData[s][q]) {
                                     await db.collection('seatingData').doc(`${s}_${q}`).set(importedData[s][q]);
                                 }
+                            }
+                            if(importedData[s].broken) {
+                                await db.collection('seatingData').doc(`${s}_broken`).set(importedData[s].broken);
                             }
                         }
                     }
@@ -1394,20 +1454,24 @@
             const createDeskHTML = () => {
                 const student = studentsArr[idx];
                 const displayNum = idx + 1;
+                const isBroken = brokenDesks.includes(idx);
+                const brokenHTML = isBroken ? '<div class="broken-x">✕</div><div class="broken-tag">고장</div>' : '';
                 let html = '';
                 
                 if (student) {
                     const lvl = student.level || 0;
                     let lvlText = LEVEL_LABELS[lvl] || '-';
                     let statusClass = student.status === 'present' ? 'present' : (student.status === 'absent' ? 'absent' : '');
+                    const colorClass = CARD_COLORS.includes(student.color) ? 'color-' + student.color : '';
 
                     html = `
                         <div class="desk-wrapper">
-                            <div class="desk has-student ${statusClass}" 
+                            <div class="desk has-student ${statusClass} ${colorClass} ${isBroken ? 'broken' : ''}" 
                                  draggable="true" ondragstart="handleDragStart(event, ${idx})" ondragend="handleDragEnd(event)"
                                  ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)"
                                  ondragover="handleDragOver(event)" ondrop="handleDrop(event, ${idx})"
-                                 onclick="toggleAttendance(${idx})" oncontextmenu="showContextMenu(event, ${idx})"> 
+                                 onclick="handleDeskClick(${idx})" oncontextmenu="showContextMenu(event, ${idx})"> 
+                                ${brokenHTML}
                                 <div class="level-badge lvl-${lvl}" onclick="toggleLevel(event, ${idx})" title="레벨 변경">${lvlText}</div>
                                 <div class="desk-num">${displayNum}번</div>
                                 <div class="student-name">${student.name}</div>
@@ -1417,12 +1481,13 @@
                 } else {
                     html = `
                         <div class="desk-wrapper">
-                            <div class="desk empty-desk"
+                            <div class="desk empty-desk ${isBroken ? 'broken' : ''}"
                                  ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)"
                                  ondragover="handleDragOver(event)" ondrop="handleDrop(event, ${idx})"
                                  oncontextmenu="showContextMenu(event, ${idx})">
+                                ${brokenHTML}
                                 <div class="desk-num">${displayNum}번</div>
-                                <div class="student-name"></div>
+                                <div class="student-name ${isBroken ? 'broken-empty-text' : ''}">${isBroken ? '고장 ✕' : ''}</div>
                             </div>
                             <input type="text" class="desk-memo-input" disabled style="opacity:0.3; background:transparent; border:none;">
                         </div>`;
@@ -1481,6 +1546,53 @@
             }
         }
 
+        // 평소엔 출석 체크, 색 칠하기 모드에서는 고른 색을 칠함
+        function handleDeskClick(index) {
+            if (selectedCardColor) { paintCardColor(index); return; }
+            toggleAttendance(index);
+        }
+
+        function selectCardColor(color) {
+            selectedCardColor = (selectedCardColor === color) ? null : color;
+            document.querySelectorAll('.color-sw').forEach(sw => sw.classList.toggle('selected', sw.dataset.color === selectedCardColor));
+            document.body.classList.toggle('color-mode', !!selectedCardColor);
+            document.getElementById('color-hint').textContent = selectedCardColor
+                ? (selectedCardColor === 'eraser' ? '지울 카드를 클릭하세요 (끝내려면 지우개를 한 번 더)' : '칠할 카드를 클릭하세요 (끝내려면 색을 한 번 더)')
+                : '';
+        }
+
+        function paintCardColor(index) {
+            const s = classData[currentClassType].students[index];
+            if (!s) return;
+            if (selectedCardColor === 'eraser') delete s.color;
+            else s.color = (s.color === selectedCardColor) ? undefined : selectedCardColor;
+            if (s.color === undefined) delete s.color;
+            renderClassroom();
+        }
+
+        function clearAllCardColors() {
+            classData[currentClassType].students.forEach(s => { if (s) delete s.color; });
+            renderClassroom();
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && selectedCardColor) selectCardColor(selectedCardColor);
+        });
+
+        async function toggleBrokenComputer() {
+            if (contextTargetIdx === null) return;
+            const idx = contextTargetIdx;
+            if (brokenDesks.includes(idx)) brokenDesks = brokenDesks.filter(i => i !== idx);
+            else brokenDesks.push(idx);
+            renderClassroom();
+            try {
+                await db.collection('seatingData').doc(currentSchool + '_broken').set({ desks: brokenDesks });
+            } catch (e) {
+                console.error("Broken Save Error:", e);
+                showCustomAlert("저장 실패", "고장 표시를 저장하지 못했습니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>');
+            }
+        }
+
         function toggleSidebar() {
             const collapsed = document.body.classList.toggle('sidebar-collapsed');
             try { localStorage.setItem('seatingSidebarCollapsed', collapsed ? '1' : '0'); } catch (e) {}
@@ -1518,6 +1630,7 @@
                 document.getElementById('cm-edit').style.display = 'none';
                 document.getElementById('cm-delete').style.display = 'none';
             }
+            document.getElementById('cm-broken-text').textContent = brokenDesks.includes(idx) ? '고장 해제' : '컴퓨터 고장';
             menu.style.display = 'block'; menu.style.left = e.pageX + 'px'; menu.style.top = e.pageY + 'px';
         }
 
