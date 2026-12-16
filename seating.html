@@ -452,6 +452,8 @@
         .acc-tools { display: flex; gap: 6px; }
         .acc-tools button { background: rgba(255,255,255,0.14); color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; font-family: inherit; white-space: nowrap; }
         .acc-tools button:hover { background: rgba(255,255,255,0.26); }
+        .acc-tools .acc-reset-btn { background: rgba(231, 76, 60, 0.85); }
+        .acc-tools .acc-reset-btn:hover { background: #e74c3c; }
         .acc-close { background: #e74c3c !important; color: #fff; border: none; width: 40px !important; height: 40px; border-radius: 10px; font-size: 1.3rem; cursor: pointer; }
         .acc-grid { flex: 1; min-height: 0; display: grid; gap: 10px; padding: 14px; background: #f4f6fb; }
         .acc-card { min-height: 0; min-width: 0; background: #fff; border: 2px solid #dfe6e9; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4px 8px; position: relative; overflow: hidden; }
@@ -695,6 +697,7 @@
                 <div class="acc-tools">
                     <button onclick="openAccountImport()" title="엑셀 파일 또는 붙여넣기로 아이디 넣기"><i class="fa-solid fa-file-excel"></i> 엑셀 넣기</button>
                     <button onclick="downloadAccountTemplate()" title="빈 엑셀 양식 받기"><i class="fa-solid fa-download"></i> 양식</button>
+                    <button class="acc-reset-btn" onclick="resetAccounts()" title="이 반 학생들의 아이디 지우기"><i class="fa-solid fa-eraser"></i> 계정 초기화</button>
                 </div>
                 <button class="acc-close" onclick="closeAccountCards()" title="닫기 (Esc)"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -1395,6 +1398,32 @@
                 }
             };
             reader.readAsArrayBuffer(file);
+        }
+
+        // 계정 초기화: 지금 보고 있는 쪽(엔트리 또는 헬로메이플)의 이 반 학생 아이디만 지움
+        function resetAccounts() {
+            const label = accMode === 'entry' ? '엔트리' : '헬로메이플';
+            const keys = classData[currentClassType].students.filter(s => s).map(s => accKey(s.name))
+                .filter(k => accData.ids[k] && accData.ids[k][accMode]);
+            if (keys.length === 0) {
+                showCustomAlert("초기화할 내용 없음", `이 반에는 지울 ${label} 아이디가 없습니다.`, '<i class="fa-solid fa-circle-info" style="color: #f39c12;"></i>');
+                return;
+            }
+            showCustomAlert(
+                "계정 초기화",
+                `[${SCHOOLS[currentSchool].name} - ${classTextMap[currentClassType]}] 학생 ${keys.length}명의 ${label} 아이디를 지울까요?\n(다른 쪽 아이디, 비밀번호, 다른 반은 그대로 둡니다.)`,
+                '<i class="fa-solid fa-eraser" style="color: #e74c3c;"></i>',
+                true,
+                async function() {
+                    keys.forEach(k => {
+                        delete accData.ids[k][accMode];
+                        if (!accData.ids[k].entry && !accData.ids[k].maple) delete accData.ids[k];
+                    });
+                    await saveAccounts();
+                    renderAccountCards();
+                    showCustomAlert("초기화 완료", `${label} 아이디를 지웠습니다.`, '<i class="fa-solid fa-check" style="color: #27ae60;"></i>');
+                }
+            );
         }
 
         // 현재 반 학생 이름이 채워진 엑셀 양식 내려받기
