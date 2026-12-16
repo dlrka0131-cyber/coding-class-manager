@@ -10,6 +10,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- 폰트어썸 웹폰트 아이콘 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
     
     <!-- 🔥 파이어베이스 클라우드 통신용 시스템 파일 🔥 -->
     <script src="idle-logout.js"></script>
@@ -228,6 +229,8 @@
             display: flex; align-items: center; gap: 12px; white-space: nowrap;
         }
         .school-title-text { font-size: 1.7rem; font-weight: 900; color: #2c3e50; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+        .class-title-badge { cursor: pointer; user-select: none; transition: transform 0.1s; }
+        .class-title-badge:hover { transform: scale(1.06); }
         .class-title-badge { padding: 3px 14px; border-radius: 20px; font-size: 1.4rem; font-weight: 900; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1); display: inline-block; }
         .badge-class1 { background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); color: #ffffff; }
         .badge-class2 { background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); color: #ffffff; }
@@ -429,18 +432,19 @@
         .color-dot.dot-purple { background: #9b59b6; } .color-dot.dot-peach { background: #e67e22; }
         .btn-att-done { width: auto; margin: 0 0 0 10px; background: #44a08d; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; }
         .btn-att-done:hover { background: #2f7d6d; }
-        .btn-acc-open { width: auto; margin: 0; background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+        .acc-open-maple { background: linear-gradient(135deg, #f39c12 0%, #d35400 100%) !important; }
+        .btn-acc-open { width: auto; margin: 0; background: linear-gradient(135deg, #3498db 0%, #1f6fa8 100%); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
 
         /* 🔑 계정 카드 (엔트리 / 헬로메이플) */
         #acc-overlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(20, 24, 40, 0.55); backdrop-filter: blur(3px); align-items: center; justify-content: center; }
         #acc-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
+        .acc-box, .acc-box * { font-family: 'Pretendard', 'Malgun Gothic', sans-serif !important; }
+        .acc-box .fa-solid { font-family: 'Font Awesome 6 Free' !important; }
         .acc-box { width: 96vw; height: 94vh; background: #fff; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden; }
-        .acc-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #2c3e50; color: #fff; flex-shrink: 0; flex-wrap: nowrap; }
+        .acc-mode-maple .acc-head { background: #a04000; }
+        .acc-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #1f4e79; color: #fff; flex-shrink: 0; flex-wrap: nowrap; }
         .acc-head button { width: auto; text-shadow: none; }
         .acc-title { font-size: 1.25rem; font-weight: 900; white-space: nowrap; }
-        .acc-tabs { display: flex; background: rgba(255,255,255,0.12); border-radius: 10px; padding: 3px; }
-        .acc-tabs button { background: transparent; color: #cfd8e3; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 900; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
-        .acc-tabs button.on { background: #fff; color: #2c3e50; }
         .acc-pw { display: flex; align-items: center; gap: 8px; margin-left: auto; background: #fff; border-radius: 12px; padding: 4px 6px 4px 14px; }
         .acc-pw label { color: #2c3e50; font-weight: 900; font-size: 1.05rem; white-space: nowrap; }
         .acc-pw input { width: 220px; font-size: 1.6rem; font-weight: 900; border: 2px solid #dfe6e9; border-radius: 8px; padding: 2px 10px; color: #c0392b; font-family: 'Consolas', 'Menlo', monospace; letter-spacing: 1px; outline: none; }
@@ -588,7 +592,8 @@
                     <button class="btn-color-clear" onclick="clearAllCardColors()">색 모두 지우기</button>
                     <span class="color-hint" id="color-hint"></span>
                     <button class="btn-att-done" onclick="finishAttendance()" title="출결 표시만 지우고 카드 색으로 돌아가기"><i class="fa-solid fa-broom"></i> 출결 끝</button>
-                    <button class="btn-acc-open" onclick="openAccountCards()" title="엔트리 / 헬로메이플 아이디 카드 보기"><i class="fa-solid fa-key"></i> 계정 카드</button>
+                    <button class="btn-acc-open acc-open-entry" onclick="openAccountCards('entry')" title="엔트리 아이디 카드 보기"><i class="fa-solid fa-key"></i> 엔트리</button>
+                    <button class="btn-acc-open acc-open-maple" onclick="openAccountCards('maple')" title="헬로메이플 아이디 카드 보기"><i class="fa-solid fa-key"></i> 헬로메이플</button>
                 </div>
                 <div class="classroom-scroll-area">
                     <div id="classroom-area" class="classroom"></div>
@@ -683,10 +688,6 @@
         <div class="acc-box" id="acc-box">
             <div class="acc-head">
                 <div class="acc-title" id="acc-title"><i class="fa-solid fa-key"></i> 계정 카드</div>
-                <div class="acc-tabs">
-                    <button id="acc-tab-entry" onclick="setAccountMode('entry')">엔트리</button>
-                    <button id="acc-tab-maple" onclick="setAccountMode('maple')">헬로메이플</button>
-                </div>
                 <div class="acc-pw">
                     <label for="acc-pw-input"><i class="fa-solid fa-lock"></i> 비밀번호</label>
                     <input type="text" id="acc-pw-input" spellcheck="false" autocomplete="off" placeholder="직접 입력" oninput="onAccountPwInput(this.value)">
@@ -1186,6 +1187,10 @@
             updateTitleAndRender();
         }
 
+        function toggleClassType() {
+            switchClass(currentClassType === 'class1' ? 'class2' : 'class1');
+        }
+
         function resetCurrentClass() {
             showCustomAlert("현재 반 초기화", `[${SCHOOLS[currentSchool].name} - ${classTextMap[currentClassType]}]을 초기화할까요?`, '<i class="fa-solid fa-eraser" style="color: #e67e22;"></i>', true, async function() {
                 classData[currentClassType] = getEmptySingleClass(SCHOOLS[currentSchool].maxDesks);
@@ -1239,7 +1244,6 @@
         let accPwTimer = null;
         const accKey = n => (n || '').toString().replace(/\s+/g, '');
         const accEsc = v => (v || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-        try { const m = localStorage.getItem('seatingApp_account_mode'); if (m === 'entry' || m === 'maple') accMode = m; } catch (e) {}
 
         async function loadAccounts() {
             try {
@@ -1262,10 +1266,10 @@
             }
         }
 
-        async function openAccountCards() {
+        async function openAccountCards(mode) {
             if (accSchoolLoaded !== currentSchool) await loadAccounts();
             document.getElementById('acc-overlay').classList.add('open');
-            setAccountMode(accMode);
+            setAccountMode(mode || accMode);
         }
         function closeAccountCards() {
             document.getElementById('acc-overlay').classList.remove('open');
@@ -1273,9 +1277,6 @@
 
         function setAccountMode(mode) {
             accMode = mode;
-            try { localStorage.setItem('seatingApp_account_mode', mode); } catch (e) {}
-            document.getElementById('acc-tab-entry').classList.toggle('on', mode === 'entry');
-            document.getElementById('acc-tab-maple').classList.toggle('on', mode === 'maple');
             document.getElementById('acc-box').classList.toggle('acc-mode-maple', mode === 'maple');
             document.getElementById('acc-pw-input').value = accData.pw[mode] || '';
             renderAccountCards();
@@ -1527,7 +1528,7 @@
             const styledTitle = `
                 <i class="fa-solid fa-school" style="color: #986ebb;"></i> ${schoolConfig.name} 
                 <span class="quarter-title-tag">[${qTextMap[currentQuarter]}]</span> 
-                <span class="class-title-badge ${badgeClass}">${className}</span>`;
+                <span class="class-title-badge ${badgeClass}" onclick="toggleClassType()" title="눌러서 1반 ↔ 2반 바꾸기">${className} <i class="fa-solid fa-right-left" style="font-size:0.8em;"></i></span>`;
             
             document.getElementById('school-title-text').innerHTML = styledTitle;
             setAnnouncementValue(classData[currentClassType].announcement || "");
