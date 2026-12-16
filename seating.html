@@ -285,7 +285,7 @@
         .empty-desk { background: #f9f9f9; border: 2px dashed #bdc3c7; color: #ccc; box-shadow: none; cursor: context-menu;}
         .empty-desk:hover { border-color: #3498db; background-color: #fff; }
 
-        /* 🎨 카드 색 칠하기 (그때그때 그룹) - 출석 색보다 우선 */
+        /* 🎨 카드 색 칠하기 (그때그때 그룹) - 출결 체크가 있으면 출결 색이 위에 보임 */
         .desk.has-student.color-yellow { background-color: #fffbe6; border: 2px solid #f1c40f; color: #9a7d0a; }
         .desk.has-student.color-sky    { background-color: #eef6fe; border: 2px solid #3498db; color: #1f6fa8; }
         .desk.has-student.color-purple { background-color: #f6effb; border: 2px solid #9b59b6; color: #6c3483; }
@@ -300,6 +300,7 @@
         .desk.broken .desk-num { background: #fff; border-color: #e74c3c; color: #c0392b; }
         .broken-x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.6rem; font-weight: 900; color: rgba(231, 76, 60, 0.15); pointer-events: none; }
         .desk.broken .desk-num, .desk.broken .student-name { position: relative; z-index: 1; }
+        @media print { .att-stamp, .color-dot { display: none; } }
         .broken-tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #e74c3c; color: #fff; font-size: 0.75rem; font-weight: 900; padding: 1px 9px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 4px rgba(231, 76, 60, 0.4); pointer-events: none; z-index: 2; }
         .broken-empty-text { font-size: 1.1rem; }
 
@@ -414,6 +415,55 @@
         #qr-code-box { display: flex; justify-content: center; margin: 15px 0; padding: 15px; background: white; border-radius: 10px; border: 1px solid #ecf0f1; }
         .qr-preview-text { font-size: 0.9rem; color: #555; text-align: left; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 5px; white-space: pre-wrap; line-height: 1.5;}
         .btn-copy-text { background: #3498db; color: white; }
+
+        /* ✅ 출결 체크는 카드 색 위에 보이게 (초기화하면 다시 카드 색이 보임) */
+        .desk.has-student.present { background-color: #bbf2d5; border: 2px solid #20bf6b; color: #0b7a42; }
+        .desk.has-student.absent  { background-color: #ffeaa7; border: 2px solid #e17055; color: #d63031; }
+        .desk.has-student.present .desk-num { background: #fff; border-color: #20bf6b; color: #0b7a42; }
+        .desk.has-student.absent .desk-num  { background: #fff; border-color: #e17055; color: #d63031; }
+        .att-stamp { position: absolute; top: 4px; left: 5px; font-size: 0.72rem; font-weight: 900; color: #fff; padding: 1px 6px; border-radius: 8px; pointer-events: none; }
+        .desk.present .att-stamp { background: #20bf6b; }
+        .desk.absent .att-stamp { background: #e17055; }
+        .color-dot { position: absolute; bottom: 5px; right: 6px; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.15); pointer-events: none; }
+        .color-dot.dot-yellow { background: #f1c40f; } .color-dot.dot-sky { background: #3498db; }
+        .color-dot.dot-purple { background: #9b59b6; } .color-dot.dot-peach { background: #e67e22; }
+        .btn-att-done { width: auto; margin: 0 0 0 10px; background: #44a08d; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; }
+        .btn-att-done:hover { background: #2f7d6d; }
+        .btn-acc-open { width: auto; margin: 0; background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+
+        /* 🔑 계정 카드 (엔트리 / 헬로메이플) */
+        #acc-overlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(20, 24, 40, 0.55); backdrop-filter: blur(3px); align-items: center; justify-content: center; }
+        #acc-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
+        .acc-box { width: 96vw; height: 94vh; background: #fff; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden; }
+        .acc-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #2c3e50; color: #fff; flex-shrink: 0; flex-wrap: nowrap; }
+        .acc-head button { width: auto; text-shadow: none; }
+        .acc-title { font-size: 1.25rem; font-weight: 900; white-space: nowrap; }
+        .acc-tabs { display: flex; background: rgba(255,255,255,0.12); border-radius: 10px; padding: 3px; }
+        .acc-tabs button { background: transparent; color: #cfd8e3; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 900; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+        .acc-tabs button.on { background: #fff; color: #2c3e50; }
+        .acc-pw { display: flex; align-items: center; gap: 8px; margin-left: auto; background: #fff; border-radius: 12px; padding: 4px 6px 4px 14px; }
+        .acc-pw label { color: #2c3e50; font-weight: 900; font-size: 1.05rem; white-space: nowrap; }
+        .acc-pw input { width: 220px; font-size: 1.6rem; font-weight: 900; border: 2px solid #dfe6e9; border-radius: 8px; padding: 2px 10px; color: #c0392b; font-family: 'Consolas', 'Menlo', monospace; letter-spacing: 1px; outline: none; }
+        .acc-pw input:focus { border-color: #3498db; }
+        .acc-tools { display: flex; gap: 6px; }
+        .acc-tools button { background: rgba(255,255,255,0.14); color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .acc-tools button:hover { background: rgba(255,255,255,0.26); }
+        .acc-close { background: #e74c3c !important; color: #fff; border: none; width: 40px !important; height: 40px; border-radius: 10px; font-size: 1.3rem; cursor: pointer; }
+        .acc-grid { flex: 1; min-height: 0; display: grid; gap: 10px; padding: 14px; background: #f4f6fb; }
+        .acc-card { min-height: 0; min-width: 0; background: #fff; border: 2px solid #dfe6e9; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4px 8px; position: relative; overflow: hidden; }
+        .acc-card.empty-id { background: #fafafa; border-style: dashed; }
+        .acc-num { position: absolute; top: 5px; left: 7px; font-size: 0.8rem; font-weight: 900; color: #7f8c8d; background: #ecf0f1; padding: 0 7px; border-radius: 8px; }
+        .acc-name { font-size: clamp(1rem, 2.6vh, 1.7rem); font-weight: 900; color: #2c3e50; line-height: 1.1; }
+        .acc-id { font-size: clamp(1.1rem, 3.4vh, 2.2rem); font-weight: 900; color: #1f6fa8; font-family: 'Consolas', 'Menlo', monospace; line-height: 1.15; word-break: break-all; text-align: center; }
+        .acc-card.empty-id .acc-id { color: #bdc3c7; font-size: 1rem; font-family: inherit; }
+        .acc-mode-maple .acc-id { color: #d35400; }
+        .acc-mode-maple .acc-pw input { color: #d35400; }
+        .acc-empty-msg { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; text-align: center; color: #7f8c8d; font-size: 1.2rem; line-height: 1.8; }
+        #acc-import-overlay .custom-modal-box { width: 560px; max-width: 94vw; }
+        #acc-paste { width: 100%; height: 200px; border: 2px solid #cbd5e0; border-radius: 8px; padding: 10px; font-family: 'Consolas', monospace; font-size: 0.9rem; resize: vertical; }
+        .acc-help { font-size: 0.85rem; color: #555; text-align: left; background: #f8f9fa; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; line-height: 1.6; }
+        .acc-help code { background: #eef2f7; padding: 0 5px; border-radius: 4px; }
+        .btn-acc-file { background: #27ae60; color: #fff; }
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes scaleUp { from { transform: scale(0.9); } to { transform: scale(1); } }
@@ -537,6 +587,8 @@
                     <div class="color-sw sw-eraser" data-color="eraser" onclick="selectCardColor('eraser')" title="색 지우기">지우개</div>
                     <button class="btn-color-clear" onclick="clearAllCardColors()">색 모두 지우기</button>
                     <span class="color-hint" id="color-hint"></span>
+                    <button class="btn-att-done" onclick="finishAttendance()" title="출결 표시만 지우고 카드 색으로 돌아가기"><i class="fa-solid fa-broom"></i> 출결 끝</button>
+                    <button class="btn-acc-open" onclick="openAccountCards()" title="엔트리 / 헬로메이플 아이디 카드 보기"><i class="fa-solid fa-key"></i> 계정 카드</button>
                 </div>
                 <div class="classroom-scroll-area">
                     <div id="classroom-area" class="classroom"></div>
@@ -622,6 +674,48 @@
             <div class="custom-modal-btns" style="flex-direction: column; gap: 8px;">
                 <button class="btn-copy-text" id="rk-copy-btn" onclick="copyReturnKitText()"><i class="fa-solid fa-copy"></i> 텍스트 복사하기</button>
                 <button class="btn-modal-cancel" onclick="closeReturnKitModal()"><i class="fa-solid fa-xmark"></i> 닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔑 계정 카드 팝업 -->
+    <div id="acc-overlay" onclick="if(event.target===this) closeAccountCards()">
+        <div class="acc-box" id="acc-box">
+            <div class="acc-head">
+                <div class="acc-title" id="acc-title"><i class="fa-solid fa-key"></i> 계정 카드</div>
+                <div class="acc-tabs">
+                    <button id="acc-tab-entry" onclick="setAccountMode('entry')">엔트리</button>
+                    <button id="acc-tab-maple" onclick="setAccountMode('maple')">헬로메이플</button>
+                </div>
+                <div class="acc-pw">
+                    <label for="acc-pw-input"><i class="fa-solid fa-lock"></i> 비밀번호</label>
+                    <input type="text" id="acc-pw-input" spellcheck="false" autocomplete="off" placeholder="직접 입력" oninput="onAccountPwInput(this.value)">
+                </div>
+                <div class="acc-tools">
+                    <button onclick="openAccountImport()" title="엑셀 파일 또는 붙여넣기로 아이디 넣기"><i class="fa-solid fa-file-excel"></i> 엑셀 넣기</button>
+                    <button onclick="downloadAccountTemplate()" title="빈 엑셀 양식 받기"><i class="fa-solid fa-download"></i> 양식</button>
+                </div>
+                <button class="acc-close" onclick="closeAccountCards()" title="닫기 (Esc)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="acc-grid" id="acc-grid"></div>
+        </div>
+    </div>
+
+    <div id="acc-import-overlay" class="custom-modal-overlay">
+        <div class="custom-modal-box">
+            <div class="custom-modal-icon"><i class="fa-solid fa-file-excel" style="color:#27ae60;"></i></div>
+            <h3 class="custom-modal-title">아이디 넣기</h3>
+            <div class="acc-help">
+                엑셀 첫 줄(제목)에 <code>이름</code> <code>엔트리</code> <code>헬로메이플</code> 칸이 있으면 됩니다. (둘 중 하나만 있어도 OK)<br>
+                이름이 같은 학생 카드에 아이디가 들어가고, 이미 있던 아이디는 새 값으로 바뀝니다.<br>
+                <b>엑셀 파일을 고르거나</b>, 엑셀에서 표를 복사해 아래 칸에 <b>붙여넣기</b> 하세요.
+            </div>
+            <textarea id="acc-paste" spellcheck="false" placeholder="이름&#9;엔트리&#9;헬로메이플&#10;김철수&#9;entry_kcs01&#9;maple_kcs01"></textarea>
+            <input type="file" id="acc-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importAccountFile(event)">
+            <div class="custom-modal-btns">
+                <button class="btn-acc-file" onclick="document.getElementById('acc-file').click()"><i class="fa-solid fa-folder-open"></i> 엑셀 파일 고르기</button>
+                <button class="btn-modal-confirm" onclick="importAccountPaste()"><i class="fa-solid fa-paste"></i> 붙여넣은 내용 넣기</button>
+                <button class="btn-modal-cancel" onclick="closeAccountImport()"><i class="fa-solid fa-xmark"></i> 닫기</button>
             </div>
         </div>
     </div>
@@ -1124,6 +1218,206 @@
             );
         }
 
+        // 출결 끝: 출결 표시만 지우고 카드 색으로 돌아감 (확인창 없이 바로)
+        async function finishAttendance() {
+            const students = classData[currentClassType].students;
+            if (!students.some(s => s && s.status && s.status !== 'normal')) {
+                showCustomAlert("초기화할 내용 없음", "지울 출결 표시가 없습니다.", '<i class="fa-solid fa-circle-info" style="color: #f39c12;"></i>');
+                return;
+            }
+            students.forEach(s => { if (s) s.status = 'normal'; });
+            renderClassroom();
+            await manualSaveData(true);
+        }
+
+        // ================= 🔑 계정 카드 (엔트리 / 헬로메이플) =================
+        // 저장 위치: seatingData/{학교}_accounts  →  { ids: { 이름(공백제거): {name, entry, maple} }, pw: { entry, maple } }
+        // 이름으로 연결하므로 분기·반이 바뀌어도 같은 학생이면 아이디가 그대로 따라옵니다.
+        let accData = { ids: {}, pw: { entry: '', maple: '' } };
+        let accSchoolLoaded = null;
+        let accMode = 'entry';
+        let accPwTimer = null;
+        const accKey = n => (n || '').toString().replace(/\s+/g, '');
+        const accEsc = v => (v || '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+        try { const m = localStorage.getItem('seatingApp_account_mode'); if (m === 'entry' || m === 'maple') accMode = m; } catch (e) {}
+
+        async function loadAccounts() {
+            try {
+                const snap = await db.collection('seatingData').doc(currentSchool + '_accounts').get();
+                const d = snap.exists ? snap.data() : {};
+                accData = { ids: d.ids || {}, pw: Object.assign({ entry: '', maple: '' }, d.pw || {}) };
+            } catch (e) {
+                console.error('Account Load Error:', e);
+                accData = { ids: {}, pw: { entry: '', maple: '' } };
+            }
+            accSchoolLoaded = currentSchool;
+        }
+
+        async function saveAccounts() {
+            try {
+                await db.collection('seatingData').doc(currentSchool + '_accounts').set(accData);
+            } catch (e) {
+                console.error('Account Save Error:', e);
+                showCustomAlert("저장 실패", "계정 정보를 저장하지 못했습니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>');
+            }
+        }
+
+        async function openAccountCards() {
+            if (accSchoolLoaded !== currentSchool) await loadAccounts();
+            document.getElementById('acc-overlay').classList.add('open');
+            setAccountMode(accMode);
+        }
+        function closeAccountCards() {
+            document.getElementById('acc-overlay').classList.remove('open');
+        }
+
+        function setAccountMode(mode) {
+            accMode = mode;
+            try { localStorage.setItem('seatingApp_account_mode', mode); } catch (e) {}
+            document.getElementById('acc-tab-entry').classList.toggle('on', mode === 'entry');
+            document.getElementById('acc-tab-maple').classList.toggle('on', mode === 'maple');
+            document.getElementById('acc-box').classList.toggle('acc-mode-maple', mode === 'maple');
+            document.getElementById('acc-pw-input').value = accData.pw[mode] || '';
+            renderAccountCards();
+        }
+
+        function onAccountPwInput(v) {
+            accData.pw[accMode] = v;
+            clearTimeout(accPwTimer);
+            accPwTimer = setTimeout(saveAccounts, 600);
+        }
+
+        function renderAccountCards() {
+            const grid = document.getElementById('acc-grid');
+            const label = accMode === 'entry' ? '엔트리' : '헬로메이플';
+            document.getElementById('acc-title').innerHTML =
+                `<i class="fa-solid fa-key"></i> ${accEsc(SCHOOLS[currentSchool].name)} ${classTextMap[currentClassType]} · ${label}`;
+
+            // 자리 순서대로 (빈자리 제외)
+            const list = [];
+            classData[currentClassType].students.forEach((s, i) => { if (s) list.push({ seat: i + 1, name: s.name }); });
+
+            if (list.length === 0) {
+                grid.style.gridTemplateColumns = '1fr'; grid.style.gridTemplateRows = '1fr';
+                grid.innerHTML = '<div class="acc-empty-msg">이 반에 배치된 학생이 없습니다.<br>자리배치에 학생을 먼저 넣어주세요.</div>';
+                return;
+            }
+
+            // 한 화면 안에 다 들어가게: 25명이면 5×5, 30명이면 6×5
+            const n = list.length;
+            const cols = n <= 4 ? n : (n <= 9 ? 3 : (n <= 16 ? 4 : (n <= 25 ? 5 : 6)));
+            const rows = Math.ceil(n / cols);
+            grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+
+            grid.innerHTML = list.map(item => {
+                const rec = accData.ids[accKey(item.name)] || {};
+                const id = (rec[accMode] || '').toString().trim();
+                return `<div class="acc-card ${id ? '' : 'empty-id'}">
+                    <div class="acc-num">${item.seat}번</div>
+                    <div class="acc-name">${accEsc(item.name)}</div>
+                    <div class="acc-id">${id ? accEsc(id) : '아이디 없음'}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function openAccountImport() {
+            document.getElementById('acc-paste').value = '';
+            document.getElementById('acc-import-overlay').style.display = 'flex';
+        }
+        function closeAccountImport() {
+            document.getElementById('acc-import-overlay').style.display = 'none';
+            document.getElementById('acc-file').value = '';
+        }
+
+        // 표(2차원 배열)에서 이름/엔트리/헬로메이플 열을 찾아 넣기
+        async function applyAccountRows(rows) {
+            rows = (rows || []).map(r => (r || []).map(c => (c === undefined || c === null) ? '' : c.toString().trim()))
+                               .filter(r => r.some(c => c !== ''));
+            if (rows.length === 0) { showCustomAlert("내용 없음", "넣을 데이터가 없습니다.", '<i class="fa-solid fa-circle-info" style="color: #f39c12;"></i>'); return; }
+
+            const head = rows[0].map(h => h.replace(/\s+/g, '').toLowerCase());
+            let iName = head.findIndex(h => h.includes('이름') || h.includes('성명') || h === 'name');
+            let iEntry = head.findIndex(h => h.includes('엔트리') || h.includes('entry'));
+            let iMaple = head.findIndex(h => h.includes('메이플') || h.includes('maple') || h.includes('헬로'));
+            let body = rows.slice(1);
+            if (iName === -1 && iEntry === -1 && iMaple === -1) {
+                // 제목 줄이 없으면: 1열 이름, 2열 엔트리, 3열 헬로메이플로 봄
+                iName = 0; iEntry = 1; iMaple = 2; body = rows;
+            }
+            if (iName === -1) { showCustomAlert("이름 칸 없음", "엑셀 첫 줄에 '이름' 칸이 필요합니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>'); return; }
+            if (iEntry === -1 && iMaple === -1) { showCustomAlert("아이디 칸 없음", "엑셀 첫 줄에 '엔트리' 또는 '헬로메이플' 칸이 필요합니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>'); return; }
+
+            if (accSchoolLoaded !== currentSchool) await loadAccounts();
+            let count = 0;
+            body.forEach(r => {
+                const name = r[iName] || '';
+                const key = accKey(name);
+                if (!key) return;
+                const rec = accData.ids[key] || { name: name };
+                rec.name = name;
+                if (iEntry !== -1 && r[iEntry] !== undefined && r[iEntry] !== '') rec.entry = r[iEntry];
+                if (iMaple !== -1 && r[iMaple] !== undefined && r[iMaple] !== '') rec.maple = r[iMaple];
+                accData.ids[key] = rec;
+                count++;
+            });
+
+            await saveAccounts();
+            closeAccountImport();
+            renderAccountCards();
+
+            const seated = classData[currentClassType].students.filter(s => s);
+            const missing = seated.filter(s => !accData.ids[accKey(s.name)]).map(s => s.name);
+            const extra = missing.length ? `\n이 반에서 아이디가 없는 학생: ${missing.join(', ')}` : '';
+            showCustomAlert("넣기 완료", `${count}명의 아이디를 넣었습니다.${extra}`, '<i class="fa-solid fa-check" style="color: #27ae60;"></i>');
+        }
+
+        function importAccountPaste() {
+            const text = document.getElementById('acc-paste').value;
+            const rows = text.split(/\r?\n/).map(line => line.includes('\t') ? line.split('\t') : line.split(','));
+            applyAccountRows(rows);
+        }
+
+        function importAccountFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+                    applyAccountRows(rows);
+                } catch (err) {
+                    console.error(err);
+                    showCustomAlert("읽기 실패", "엑셀 파일을 읽지 못했습니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 현재 반 학생 이름이 채워진 엑셀 양식 내려받기
+        function downloadAccountTemplate() {
+            const rows = [['이름', '엔트리', '헬로메이플']];
+            classData[currentClassType].students.forEach(s => {
+                if (!s) return;
+                const rec = accData.ids[accKey(s.name)] || {};
+                rows.push([s.name, rec.entry || '', rec.maple || '']);
+            });
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(wb, ws, '계정');
+            XLSX.writeFile(wb, `계정_${SCHOOLS[currentSchool].name.replace(/\s+/g, '')}_${classTextMap[currentClassType]}.xlsx`);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('acc-overlay').classList.contains('open')) {
+                if (document.getElementById('acc-import-overlay').style.display === 'flex') closeAccountImport();
+                else closeAccountCards();
+            }
+        });
+
         function resetAllData() {
             showCustomAlert("⚠️ 전체 데이터 삭제", `클라우드에 저장된 4개 학교 1~4분기 데이터가 모두 영구 삭제됩니다.\n정말 지우시겠습니까?`, '<i class="fa-solid fa-trash-can" style="color: #e74c3c;"></i>', true, async function() {
                 showCustomAlert("삭제 중...", "클라우드 데이터를 삭제하고 있습니다.", '<i class="fa-solid fa-spinner fa-spin"></i>');
@@ -1135,6 +1429,7 @@
                     for(let q in qTextMap) {
                         await db.collection('seatingData').doc(`${s}_${q}_broken`).delete();
                     }
+                    await db.collection('seatingData').doc(`${s}_accounts`).delete();
                 }
                 localStorage.removeItem('seatingApp_global_settings');
                 location.reload();
@@ -1161,6 +1456,8 @@
                         const brokenSnap = await db.collection('seatingData').doc(`${s}_${q}_broken`).get();
                         if(brokenSnap.exists) exportObj[s].broken[q] = brokenSnap.data();
                     }
+                    const accSnap = await db.collection('seatingData').doc(`${s}_accounts`).get();
+                    if(accSnap.exists) exportObj[s].accounts = accSnap.data();
                 }
 
                 const dataStr = JSON.stringify(exportObj, null, 2);
@@ -1200,6 +1497,9 @@
                                     await db.collection('seatingData').doc(`${s}_${q}`).set(importedData[s][q]);
                                 }
                             }
+                            if(importedData[s].accounts) {
+                                await db.collection('seatingData').doc(`${s}_accounts`).set(importedData[s].accounts);
+                            }
                             if(importedData[s].broken) {
                                 for(let q in qTextMap) {
                                     if(importedData[s].broken[q]) {
@@ -1209,6 +1509,7 @@
                             }
                         }
                     }
+                    accSchoolLoaded = null;
                     await initApp(); 
                     showCustomAlert("복구 성공", "USB 백업 데이터가 클라우드에 성공적으로 반영되었습니다!", '<i class="fa-solid fa-cloud-arrow-down" style="color: #986ebb;"></i>');
                 } catch (error) {
@@ -1495,6 +1796,8 @@
                                  ondragover="handleDragOver(event)" ondrop="handleDrop(event, ${idx})"
                                  onclick="handleDeskClick(${idx})" oncontextmenu="showContextMenu(event, ${idx})"> 
                                 ${brokenHTML}
+                                ${statusClass ? `<div class="att-stamp">${statusClass === 'present' ? '출석' : '결석'}</div>` : ''}
+                                ${statusClass && colorClass ? `<div class="color-dot dot-${student.color}"></div>` : ''}
                                 <div class="level-badge lvl-${lvl}" onclick="toggleLevel(event, ${idx})" title="레벨 변경">${lvlText}</div>
                                 <div class="desk-num">${displayNum}번</div>
                                 <div class="student-name">${student.name}</div>
