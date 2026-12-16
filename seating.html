@@ -695,7 +695,7 @@
                     <input type="text" id="acc-pw-input" spellcheck="false" autocomplete="off" placeholder="직접 입력" oninput="onAccountPwInput(this.value)">
                 </div>
                 <div class="acc-tools">
-                    <button onclick="openAccountImport()" title="엑셀 파일 또는 붙여넣기로 아이디 넣기"><i class="fa-solid fa-file-excel"></i> 엑셀 넣기</button>
+                    <button onclick="openAccountImport()" title="엑셀 파일 또는 붙여넣기로 아이디 넣기"><i class="fa-solid fa-file-import"></i> 아이디 넣기</button>
                     <button onclick="downloadAccountTemplate()" title="빈 엑셀 양식 받기"><i class="fa-solid fa-download"></i> 양식</button>
                     <button class="acc-reset-btn" onclick="resetAccounts()" title="이 반 학생들의 아이디 지우기"><i class="fa-solid fa-eraser"></i> 계정 초기화</button>
                 </div>
@@ -708,17 +708,18 @@
     <div id="acc-import-overlay" class="custom-modal-overlay">
         <div class="custom-modal-box">
             <div class="custom-modal-icon"><i class="fa-solid fa-file-excel" style="color:#27ae60;"></i></div>
-            <h3 class="custom-modal-title">아이디 넣기</h3>
+            <h3 class="custom-modal-title" id="acc-import-title">아이디 넣기</h3>
             <div class="acc-help">
-                엑셀 첫 줄(제목)에 <code>이름</code> <code>엔트리</code> <code>헬로메이플</code> 칸이 있으면 됩니다. (둘 중 하나만 있어도 OK)<br>
-                이름이 같은 학생 카드에 아이디가 들어가고, 이미 있던 아이디는 새 값으로 바뀝니다.<br>
-                <b>엑셀 파일을 고르거나</b>, 엑셀에서 표를 복사해 아래 칸에 <b>붙여넣기</b> 하세요.
+                <b>그냥 텍스트</b>로 한 줄에 한 명씩 넣어도 됩니다. 예) <code>박서준41562</code> 또는 <code>박서준 41562</code><br>
+                → 앞의 한글이 이름, 지금 열린 쪽(<b id="acc-import-mode">엔트리</b>) 아이디로 들어갑니다.<br>
+                <b>엑셀</b>은 첫 줄에 <code>이름</code> <code>엔트리</code> <code>헬로메이플</code> 칸이 있으면 둘 다 한 번에 들어갑니다.<br>
+                이름이 같은 학생 카드에 들어가고, 이미 있던 아이디는 새 값으로 바뀝니다.
             </div>
-            <textarea id="acc-paste" spellcheck="false" placeholder="이름&#9;엔트리&#9;헬로메이플&#10;김철수&#9;entry_kcs01&#9;maple_kcs01"></textarea>
+            <textarea id="acc-paste" spellcheck="false" placeholder="박서준41562&#10;이시훈02261&#10;김율81158"></textarea>
             <input type="file" id="acc-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importAccountFile(event)">
             <div class="custom-modal-btns">
                 <button class="btn-acc-file" onclick="document.getElementById('acc-file').click()"><i class="fa-solid fa-folder-open"></i> 엑셀 파일 고르기</button>
-                <button class="btn-modal-confirm" onclick="importAccountPaste()"><i class="fa-solid fa-paste"></i> 붙여넣은 내용 넣기</button>
+                <button class="btn-modal-confirm" onclick="importAccountPaste()"><i class="fa-solid fa-paste"></i> 텍스트 넣기</button>
                 <button class="btn-modal-cancel" onclick="closeAccountImport()"><i class="fa-solid fa-xmark"></i> 닫기</button>
             </div>
         </div>
@@ -1327,7 +1328,11 @@
 
         function openAccountImport() {
             document.getElementById('acc-paste').value = '';
+            const label = accMode === 'entry' ? '엔트리' : '헬로메이플';
+            document.getElementById('acc-import-mode').textContent = label;
+            document.getElementById('acc-import-title').textContent = label + ' 아이디 넣기';
             document.getElementById('acc-import-overlay').style.display = 'flex';
+            setTimeout(() => document.getElementById('acc-paste').focus(), 50);
         }
         function closeAccountImport() {
             document.getElementById('acc-import-overlay').style.display = 'none';
@@ -1346,8 +1351,24 @@
             let iMaple = head.findIndex(h => h.includes('메이플') || h.includes('maple') || h.includes('헬로'));
             let body = rows.slice(1);
             if (iName === -1 && iEntry === -1 && iMaple === -1) {
-                // 제목 줄이 없으면: 1열 이름, 2열 엔트리, 3열 헬로메이플로 봄
-                iName = 0; iEntry = 1; iMaple = 2; body = rows;
+                // 제목 줄이 없으면 알아서 정리:
+                //  · "박서준41562" 처럼 한 칸 → 앞의 한글이 이름, 줄 전체가 아이디 (지금 열린 쪽에 넣음)
+                //  · "박서준 41562" 처럼 두 칸 → 1칸 이름, 2칸 아이디 (지금 열린 쪽에 넣음)
+                //  · 세 칸 이상 → 1칸 이름, 2칸 엔트리, 3칸 헬로메이플
+                const multi = rows.some(r => r.filter(c => c !== '').length >= 3);
+                body = rows.map(r => {
+                    const cells = r.filter(c => c !== '');
+                    if (cells.length === 1) {
+                        const m = cells[0].match(/^([가-힣]+)\s*(.*)$/);
+                        if (!m || !m[2]) return null;
+                        return [m[1], cells[0].replace(/\s+/g, '')];
+                    }
+                    return cells;
+                }).filter(r => r);
+                iName = 0;
+                if (multi) { iEntry = 1; iMaple = 2; }
+                else if (accMode === 'maple') { iEntry = -1; iMaple = 1; }
+                else { iEntry = 1; iMaple = -1; }
             }
             if (iName === -1) { showCustomAlert("이름 칸 없음", "엑셀 첫 줄에 '이름' 칸이 필요합니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>'); return; }
             if (iEntry === -1 && iMaple === -1) { showCustomAlert("아이디 칸 없음", "엑셀 첫 줄에 '엔트리' 또는 '헬로메이플' 칸이 필요합니다.", '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i>'); return; }
@@ -1378,7 +1399,12 @@
 
         function importAccountPaste() {
             const text = document.getElementById('acc-paste').value;
-            const rows = text.split(/\r?\n/).map(line => line.includes('\t') ? line.split('\t') : line.split(','));
+            const rows = text.split(/\r?\n/).map(line => {
+                line = line.trim();
+                if (line.includes('\t')) return line.split('\t');
+                if (line.includes(',')) return line.split(',');
+                return line.split(/\s+/);
+            });
             applyAccountRows(rows);
         }
 
