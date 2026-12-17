@@ -445,8 +445,8 @@
         .color-dot.dot-purple { background: #9b59b6; } .color-dot.dot-peach { background: #e67e22; }
         .btn-att-done { width: auto; margin: 0 0 0 10px; background: #44a08d; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; }
         .btn-att-done:hover { background: #2f7d6d; }
-        .acc-open-maple { background: linear-gradient(135deg, #f39c12 0%, #d35400 100%) !important; }
-        .btn-acc-open { width: auto; margin: 0; background: linear-gradient(135deg, #3498db 0%, #1f6fa8 100%); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+        .acc-open-maple { background: linear-gradient(135deg, #bfe9f7 0%, #e4dcf7 50%, #f9c9e6 100%) !important; color: #5b3f86 !important; text-shadow: none !important; border: 1px solid #e2c6ec !important; }
+        .btn-acc-open { width: auto; margin: 0; background: #32d27d; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-weight: bold; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
 
         /* 🔑 계정 카드 (엔트리 / 헬로메이플) */
         #acc-overlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(20, 24, 40, 0.55); backdrop-filter: blur(3px); align-items: center; justify-content: center; }
@@ -454,8 +454,14 @@
         .acc-box, .acc-box * { font-family: 'Pretendard', 'Malgun Gothic', sans-serif !important; }
         .acc-box .fa-solid { font-family: 'Font Awesome 6 Free' !important; }
         .acc-box { width: 96vw; height: 94vh; background: #fff; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden; }
-        .acc-mode-maple .acc-head { background: #a04000; }
-        .acc-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #1f4e79; color: #fff; flex-shrink: 0; flex-wrap: nowrap; }
+        /* 헬로메이플: 로그인 화면 바탕처럼 하늘색 → 연보라 → 분홍 그라데이션 */
+        .acc-mode-maple .acc-head { background: linear-gradient(90deg, #c4ebf8 0%, #e3e0f6 50%, #f9cfe8 100%); color: #5b3f86; }
+        .acc-mode-maple .acc-tools button { background: rgba(255,255,255,0.7); color: #5b3f86; }
+        .acc-mode-maple .acc-tools button:hover { background: #fff; }
+        .acc-mode-maple .acc-tools .acc-reset-btn { background: #e74c3c; color: #fff; }
+        .acc-mode-maple .acc-grid { background: linear-gradient(135deg, #e6f6fb 0%, #f3f0fa 50%, #fdf0f7 100%); }
+        .acc-mode-maple .acc-card:not(.empty-id) { border-color: #e2d3f1; }
+        .acc-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; background: #32d27d; color: #fff; flex-shrink: 0; flex-wrap: nowrap; }
         .acc-head button { width: auto; text-shadow: none; }
         .acc-title { font-size: 1.25rem; font-weight: 900; white-space: nowrap; }
         .acc-pw { display: flex; align-items: center; gap: 8px; margin-left: auto; background: #fff; border-radius: 12px; padding: 4px 6px 4px 14px; }
@@ -463,7 +469,7 @@
         .acc-pw input { width: 220px; font-size: 1.6rem; font-weight: 900; border: 2px solid #dfe6e9; border-radius: 8px; padding: 2px 10px; color: #c0392b; font-family: 'Consolas', 'Menlo', monospace; letter-spacing: 1px; outline: none; }
         .acc-pw input:focus { border-color: #3498db; }
         .acc-tools { display: flex; gap: 6px; }
-        .acc-tools button { background: rgba(255,255,255,0.14); color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .acc-tools button { background: rgba(255,255,255,0.25); color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; font-family: inherit; white-space: nowrap; }
         .acc-tools button:hover { background: rgba(255,255,255,0.26); }
         .acc-tools .acc-reset-btn { background: rgba(231, 76, 60, 0.85); }
         .acc-tools .acc-reset-btn:hover { background: #e74c3c; }
@@ -473,10 +479,13 @@
         .acc-card.empty-id { background: #fafafa; border-style: dashed; }
         .acc-num { position: absolute; top: 5px; left: 7px; font-size: 0.8rem; font-weight: 900; color: #7f8c8d; background: #ecf0f1; padding: 0 7px; border-radius: 8px; }
         .acc-name { font-size: clamp(1rem, 2.6vh, 1.7rem); font-weight: 900; color: #2c3e50; line-height: 1.1; margin-bottom: clamp(6px, 1.4vh, 14px); }
-        .acc-id { font-size: clamp(1.1rem, 3.4vh, 2.2rem); font-weight: 900; color: #1f6fa8; font-family: 'Consolas', 'Menlo', monospace; line-height: 1.15; word-break: break-all; text-align: center; }
+        .acc-id { font-size: clamp(1.1rem, 3.4vh, 2.2rem); font-weight: 900; color: #1fa35c; font-family: 'Consolas', 'Menlo', monospace; line-height: 1.15; word-break: break-all; text-align: center; }
         .acc-card.empty-id .acc-id { color: #bdc3c7; font-size: 1rem; font-family: inherit; }
-        .acc-mode-maple .acc-id { color: #d35400; }
-        .acc-mode-maple .acc-pw input { color: #d35400; }
+        .acc-mode-maple .acc-id { color: #8a4fc7; }
+        .acc-mode-maple .acc-pw input { color: #8a4fc7; }
+        .acc-pw input { color: #1fa35c !important; }
+        .acc-mode-maple .acc-pw input { color: #8a4fc7 !important; }
+        .acc-card:not(.empty-id) { border-color: #bfeed3; }
         .acc-empty-msg { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; text-align: center; color: #7f8c8d; font-size: 1.2rem; line-height: 1.8; }
         #acc-import-overlay .custom-modal-box { width: 560px; max-width: 94vw; }
         #acc-paste { width: 100%; height: 200px; border: 2px solid #cbd5e0; border-radius: 8px; padding: 10px; font-family: 'Consolas', monospace; font-size: 0.9rem; resize: vertical; }
